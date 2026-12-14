@@ -1,0 +1,49 @@
+# KinoCore for Unity: FFmpeg configure flags (PLAN.md section 3.1, decision D5).
+# One flag per line; '#' starts a comment. Platform-specific flags are appended by the
+# build scripts (build-windows.ps1, build-linux.sh). Licence: LGPL v2.1, shared libraries.
+#
+# FORBIDDEN (verify-build.py / the build scripts refuse them):
+#   --enable-gpl  --enable-nonfree  --enable-version3
+#   libx264, libx265, libfdk-aac, OpenSSL, any other external library.
+
+# Linking / outputs
+--enable-shared
+--disable-static
+--disable-programs
+--disable-doc
+--disable-avdevice
+--disable-network
+--disable-autodetect
+
+# Start from nothing, then allow-list
+--disable-everything
+
+# Video decoders (product codecs) + audio decoders
+--enable-decoder=hap
+--enable-decoder=notchlc
+--enable-decoder=prores
+--enable-decoder=h264
+--enable-decoder=aac
+--enable-decoder=mp3float
+--enable-decoder=alac
+--enable-decoder=pcm_s16le
+--enable-decoder=pcm_s24le
+--enable-decoder=pcm_s32le
+--enable-decoder=pcm_f32le
+
+# Containers / parsers / I/O
+--enable-demuxer=mov
+--enable-demuxer=avi
+--enable-demuxer=matroska
+--enable-demuxer=mp3
+--enable-demuxer=wav
+--enable-parser=h264
+--enable-parser=aac
+--enable-parser=mpegaudio
+--enable-protocol=file
+
+# Libraries kept: avcodec, avformat, avutil, swscale, swresample.
+# avfilter stays enabled until engine task C11 / M1.11 drops the ffmpeg-next 'filter' feature.
+--enable-avfilter
+--enable-swscale
+--enable-swresample
