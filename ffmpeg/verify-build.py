@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify an FFmpeg build for KinoCore for Unity (PLAN.md section 3.1, task M2.1).
+"""Verify an FFmpeg build for KinoCore for Unity.
 
     python3 ffmpeg/verify-build.py ffmpeg/out/<platform>
 
@@ -7,8 +7,8 @@ Checks, from BUILDINFO.txt (written by build-common.sh) and the shared libraries
   1. licence line is "LGPL version 2.1 or later";
   2. no forbidden flag in the configure line, nor in any library's embedded strings
      (--enable-gpl, --enable-nonfree, --enable-version3, gmp, libx264/x265/fdk-aac, openssl);
-  3. every required decoder and demuxer is enabled, and no held-back decoder (HEVC: patent
-     position undecided) is; d3d12va is not configured (removed in Z6e);
+  3. every required decoder and demuxer is enabled, and no excluded decoder (HEVC) is;
+     d3d12va is not configured;
   4. the library set is avcodec, avformat, avutil, swscale, swresample (+ avfilter), with no
      avdevice/postproc;
   5. the build machine's home directory does not appear in the libraries (WARN only; with
@@ -23,9 +23,9 @@ from pathlib import Path
 REQUIRED_DECODERS = {"hap", "notchlc", "prores", "h264", "aac", "mp3float", "alac",
                      "pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le"}
 REQUIRED_DEMUXERS = {"mov", "avi", "matroska", "mp3", "wav"}
-# Not shipped until the owner decides on its patent position (PLAN.md D5).
+# Not included in the shipped build.
 HELD_BACK_DECODERS = {"hevc"}
-# Video decode is D3D11 only (Z6e): nothing in kinocore opens d3d12va any more.
+# Video decode uses d3d11va only.
 REMOVED_FLAGS = [b"--enable-d3d12va", b"d3d12va,", b"_d3d12va"]
 FORBIDDEN = [b"--enable-gpl", b"--enable-nonfree", b"--enable-version3", b"--enable-gmp",
              b"--enable-libx264", b"--enable-libx265", b"--enable-libfdk-aac",
@@ -90,10 +90,10 @@ def main() -> int:
         print(f"PASS: required demuxers present: {' '.join(sorted(REQUIRED_DEMUXERS))}")
     removed = [f.decode() for f in REMOVED_FLAGS if f in configure]
     if removed:
-        failures.append(f"d3d12va is configured (removed in Z6e): {removed}")
+        failures.append(f"d3d12va is configured: {removed}")
     held = sorted(HELD_BACK_DECODERS & decoders)
     if held:
-        failures.append(f"held-back decoders enabled (patent position undecided): {held}")
+        failures.append(f"excluded decoders enabled: {held}")
     extra = sorted(decoders - REQUIRED_DECODERS)
     if extra:
         print(f"note: additional decoders enabled: {' '.join(extra)}")

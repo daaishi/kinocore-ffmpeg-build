@@ -1,4 +1,4 @@
-# KinoCore for Unity: FFmpeg configure flags (PLAN.md section 3.1, decision D5).
+# KinoCore for Unity: FFmpeg configure flags.
 # One flag per line; '#' starts a comment. Platform-specific flags are appended by the
 # build scripts (build-windows.ps1, build-linux.sh). Licence: LGPL v2.1, shared libraries.
 #
@@ -43,7 +43,7 @@
 --enable-protocol=file
 
 # Libraries kept: avcodec, avformat, avutil, swscale, swresample.
-# avfilter stays enabled until engine task C11 / M1.11 drops the ffmpeg-next 'filter' feature.
+# avfilter is enabled because the engine's Rust bindings (ffmpeg-next 'filter' feature) link it.
 --enable-avfilter
 --enable-swscale
 --enable-swresample

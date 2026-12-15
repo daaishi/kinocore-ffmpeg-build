@@ -1,4 +1,4 @@
-# KinoCore for Unity: Windows x64 FFmpeg build (PLAN.md section 3.1, M0.4 / M2.1).
+# KinoCore for Unity: Windows x64 FFmpeg build (the build of the shipped DLLs).
 #
 # Run from a "x64 Native Tools Command Prompt / Developer PowerShell for VS" so that cl.exe,
 # link.exe and lib.exe are MSVC's. The configure/make run inside MSYS2 bash (build-common.sh)
@@ -25,12 +25,12 @@ if ($env:VSCMD_ARG_TGT_ARCH -and $env:VSCMD_ARG_TGT_ARCH -ne 'x64') {
 $bash = Join-Path $Msys2Root 'usr\bin\bash.exe'
 if (-not (Test-Path $bash)) { throw "MSYS2 bash not found at $bash (set -Msys2Root or MSYS2_ROOT)." }
 
-# The link trap from kinocore/docs/windows-build.md: an MSYS2 FFmpeg package makes the
+# The link trap: an MSYS2 FFmpeg package makes the
 # linker pick up its import libraries instead of ours. Refuse to run while it is installed.
 $pacman = Join-Path $Msys2Root 'usr\bin\pacman.exe'
 & $pacman -Q mingw-w64-x86_64-ffmpeg *> $null
 if ($LASTEXITCODE -eq 0) {
-    throw 'mingw-w64-x86_64-ffmpeg is installed in MSYS2; remove it first (pacman -R mingw-w64-x86_64-ffmpeg). See kinocore/docs/windows-build.md.'
+    throw 'mingw-w64-x86_64-ffmpeg is installed in MSYS2; remove it first (pacman -R mingw-w64-x86_64-ffmpeg).'
 }
 
 $env:MSYS2_PATH_TYPE = 'inherit'   # keep the VS environment (cl/link/INCLUDE/LIB) inside bash
@@ -45,8 +45,8 @@ $script = (& $bash -lc "cygpath -u '$((Join-Path $PSScriptRoot 'build-common.sh'
 $msvcBin = Split-Path (Get-Command link.exe).Source -Parent
 $msvcBinMsys = (& $bash -lc "cygpath -u '$msvcBin'").Trim()
 $nasmDirMsys = (& $bash -lc "cygpath -u '$(Join-Path $Msys2Root 'mingw64\bin')'").Trim()
-# GIT_CEILING_DIRECTORIES: the build tree lives inside this repo (ffmpeg/build/...); without a
-# ceiling FFmpeg's version.sh would run `git describe` on kinocore-unity and stamp its revision.
+# GIT_CEILING_DIRECTORIES: the build tree lives inside a git repository (build/...); without a
+# ceiling FFmpeg's version.sh would run `git describe` on it and stamp its revision.
 $buildDirMsys = (& $bash -lc "cygpath -u '$(Join-Path $PSScriptRoot 'build')'").Trim()
 $pathPrefix = "export PATH=`"${msvcBinMsys}:`$PATH:${nasmDirMsys}`"; export GIT_CEILING_DIRECTORIES=`"$buildDirMsys`";"
 
@@ -78,9 +78,8 @@ if ($Capability) { $buildArgs += '--capability' }
 $buildArgs += @('--', '--toolchain=msvc', '--target-os=win64', '--arch=x86_64',
            '--enable-d3d11va', '--enable-dxva2',
            # --disable-everything also drops hwaccels: re-enable the H.264 ones explicitly.
-           # No d3d12va: video decode is D3D11 only (Z6e, owner decision 2026-12-14;
-           # docs/design/gpu-decode-zero-copy.md). D3D12 rendering decodes with d3d11va.
-           # HEVC stays out (decoder, parser and hwaccels) until its patent position is decided.
+           # No d3d12va: KinoCore decodes with d3d11va, also when Unity renders with D3D12.
+           # HEVC is not included (decoder, parser and hwaccels).
            '--enable-hwaccel=h264_d3d11va,h264_d3d11va2,h264_dxva2',
            '--extra-ldflags=/PDBALTPATH:%_PDB%')
 & $bash -lc "$pathPrefix '$script' $($buildArgs -join ' ')"

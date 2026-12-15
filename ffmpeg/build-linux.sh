@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# KinoCore for Unity: FFmpeg verification build on Linux (PLAN.md M0.4).
-# Used for capability checks and CI-style verification; the shipped builds are Windows
-# (build-windows.ps1) and, later, macOS (build-macos.sh, deferred: Windows-first).
+# KinoCore for Unity: FFmpeg verification build on Linux.
+# Used for development checks; the shipped libraries are the Windows build (build-windows.ps1).
 #
 #   ./build-linux.sh                 product-flag build    -> ffmpeg/out/linux-x64
 #   ./build-linux.sh --capability    + ffmpeg/ffprobe CLI  -> ffmpeg/out/linux-x64-capability

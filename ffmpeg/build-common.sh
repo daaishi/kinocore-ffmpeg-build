@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# KinoCore for Unity: FFmpeg build core (PLAN.md section 3.1 / M0.4 / M2.1).
+# KinoCore for Unity: FFmpeg build core.
 #
 # Shared by build-linux.sh (native) and build-windows.ps1 (runs this inside MSYS2 bash from a
-# VS x64 developer shell, with --toolchain=msvc). The macOS product build (universal, lipo,
-# @rpath) is deferred per the Windows-first owner decision; this script still runs on macOS
-# for dev capability checks.
+# VS x64 developer shell, with --toolchain=msvc). It also runs on macOS for development
+# checks; KinoCore does not ship macOS libraries yet.
 #
 # Usage: build-common.sh --platform <name> [--capability] [--jobs N] [-- extra configure flags]
 #   --platform     output directory name under ffmpeg/out/ (e.g. linux-x64, windows-x64)
-#   --capability   M0.4 capability build: keeps the ffmpeg/ffprobe programs plus the minimum the
+#   --capability   development build: keeps the ffmpeg/ffprobe programs plus the minimum the
 #                  CLI needs (null muxer, wrapped_avframe encoder, auto-inserted filters),
 #                  plus decoders only the engine's test fixtures need (ffv1). Engine
-#                  `cargo test` runs against this build, not the product one.
+#                  tests run against this build, not the product one.
 #                  Output goes to ffmpeg/out/<platform>-capability. NOT a product build.
 #
 # Environment: FFMPEG_SRC_CACHE (download cache dir, default ffmpeg/src).
@@ -64,12 +63,12 @@ if [ "$capability" -eq 1 ]; then
 fi
 flags+=("${extra[@]+"${extra[@]}"}")
 
-# Refuse forbidden licence-changing flags and external libraries (section 3.1).
+# Refuse licence-changing flags and external libraries (the build must stay LGPL-2.1).
 for f in "${flags[@]}"; do
   case "$f" in
     --enable-gpl|--enable-nonfree|--enable-version3|--enable-libx264|--enable-libx265|\
     --enable-libfdk-aac|--enable-libfdk_aac|--enable-openssl|--enable-gmp)
-      echo "build-common.sh: forbidden flag: $f (PLAN.md section 3.1)" >&2; exit 3 ;;
+      echo "build-common.sh: forbidden flag: $f (the build must stay LGPL-2.1)" >&2; exit 3 ;;
   esac
 done
 
