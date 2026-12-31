@@ -17,8 +17,8 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-version="$(tr -d '[:space:]' < "$here/FFMPEG_VERSION")"     # e.g. n8.1.2
-tarball_version="${version#n}"                                # e.g. 8.1.2
+version="$(tr -d '[:space:]' < "$here/FFMPEG_VERSION")"     # e.g. n9.1
+tarball_version="${version#n}"                                # e.g. 9.1
 platform=""
 capability=0
 jobs="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"

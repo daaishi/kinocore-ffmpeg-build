@@ -10,10 +10,10 @@ publishes what you need to rebuild and replace them.
 
 ## Source
 
-- FFmpeg **n8.1.2**, unmodified upstream release `ffmpeg-8.1.2.tar.xz`
+- FFmpeg **n9.1**, unmodified upstream release `ffmpeg-9.1.tar.xz`
   (SHA-256 in [`ffmpeg/FFMPEG_SHA256`](ffmpeg/FFMPEG_SHA256)), with the upstream signature `.asc`.
 - The tarball is attached to the GitHub release
-  [`ffmpeg-n8.1.2`](https://github.com/daaishi/kinocore-ffmpeg-build/releases/tag/ffmpeg-n8.1.2).
+  [`ffmpeg-n9.1`](https://github.com/daaishi/kinocore-ffmpeg-build/releases/tag/ffmpeg-n9.1).
 - No patches are applied.
 
 ## Build scripts
